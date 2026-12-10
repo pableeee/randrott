@@ -198,9 +198,16 @@ different garbage there. The levels themselves are not affected.
     tools/an.py     disassembler used while reading the original
     .github/        CI: format, vet, tests, and binaries for every commit on main
 
-## Legal
+## License and legal
 
 *Rise of the Triad* and RANDROTT are the work of Apogee Software. This is an
 unofficial reimplementation made for interoperability and study; it is not
 affiliated with or endorsed by Apogee. It contains none of the game's files
 and is of no use without a copy of the game.
+
+The original work in this repository is released under the
+[MIT License](LICENSE): the tests, the tools, the binoracle configuration,
+generators and shim, the documentation, and the port's code to the extent it
+is this project's own contribution. The generator's logic, its messages and
+its data tables come from Apogee's program; the MIT License grants no rights
+over Apogee's material, and none are claimed here.
