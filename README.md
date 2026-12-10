@@ -81,7 +81,7 @@ The code keeps the original's global state on purpose: it is a literal port.
 
 ## Verifying against the original
 
-Three layers.
+Two layers.
 
 **Unit tests and recorded fixtures** need no game data and run in CI:
 
