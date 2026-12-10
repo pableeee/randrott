@@ -62,7 +62,8 @@ var (
 
 // ---- the room grid ----
 
-// room is one cell of the grid (0x30 bytes each in the original, at 0x232ec).
+// room is one cell of the grid. In the original a room is 12 words (0x30
+// bytes) at 0x232ec, in this order but with one unused word before zone.
 type room struct {
 	tpl, tx, ty int // template slot and block inside it (16x16 units)
 	typ         int // 0 free, 1 single, 2 elevator, 3 tall, 4 wide, 0x80 no room

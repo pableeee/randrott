@@ -1,8 +1,10 @@
 # build outputs
 /randrott
+/randrott-oracle
 /c/randrott
 /dist/
 *.o
+__pycache__/
 
 # Game data never goes into this repository: the original program, its
 # template library, and anything generated from them (levels, references).

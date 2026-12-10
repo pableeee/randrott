@@ -50,7 +50,9 @@ extern int  g_numpalettes;          /*                                         @
 extern int  g_palette;              /* actor palette of this map               @25d28 */
 
 /* ---- the room grid ---- */
-struct room {                       /* 0x30 bytes each in the original, at 0x232ec */
+/* In the original a room is 12 words (0x30 bytes) at 0x232ec, in this order
+   but with one unused word before zone. */
+struct room {
     int tpl, tx, ty;                /* template slot and block inside it (16x16 units) */
     int type;                       /* 0 free, 1 single, 2 elevator, 3 tall, 4 wide, 0x80 no room */
     int special;                    /* elevator rooms: sprite that replaces 0x5a */

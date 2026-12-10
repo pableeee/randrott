@@ -1,15 +1,83 @@
-# binoracle config for RANDROTT (Apogee, 1995). Image = the LE program cut out of the DOS/4G-bound EXE.
+# binoracle configuration for RANDROTT.EXE 1.3 (Apogee, 1995).
+#
+# The image is the program itself, cut out of the DOS/4GW-bound executable
+# (see docs/binoracle.md). It is game data and is not in this repository.
 [target]
 image  = "RANDROTT_LE.EXE"
 loader = "le"
 arch   = "x86-32"
 
 [words]
-seed = "lin:0x22904:u32"
+seed    = "lin:0x22904:u32"          # state of the C runtime's rand()
+type    = "lin:0x25d18:u32"          # 0 = comm-bat, 1 = game
+grid_w  = "lin:0x25cdc:u32"          # room grid size
+grid_h  = "lin:0x25ce0:u32"
+entry_x = "lin:0x25ce8:u32"          # cell of the entry room
+entry_y = "lin:0x25cec:u32"
+exit_x  = "lin:0x25cd0:u32"          # cell of the exit room
+exit_y  = "lin:0x25cd4:u32"
+# The room grid: rooms[gx][gy], 12 words per room
+# (tpl, tx, ty, type, special, explored, wallset, -, zone, doors, region, locksprite)
+rooms   = "lin:0x232ec:i32[8][8][12]"
+# scratch memory borrowed as an input buffer for crc16
+buf     = "lin:0x23eec:u8[256]"
 
-[fn.rand]
+# ---- the random number generator ----
+
+[fn.rand]                            # C runtime rand()
 addr = "0x16ae5"
 call = "watcall32"
-generator = "gen_rand.py"
+generator = "generators/rand.py"
 in  = ["seed"]
 out = ["ax", "seed"]
+
+[fn.rnd]                             # rand() % n
+addr = "0x14684"
+call = "watcall32"
+generator = "generators/rnd.py"
+args = ["n"]
+in  = ["seed", "n"]
+out = ["ax:i32", "seed"]
+
+[fn.chance]                          # rand() % 100 + 1 <= pct
+addr = "0x1469c"
+call = "watcall32"
+generator = "generators/chance.py"
+args = ["pct"]
+in  = ["seed", "pct"]
+out = ["ax", "seed"]
+
+# ---- pure helpers ----
+
+[fn.crc16]                           # checksum stored in each level header
+addr = "0x1691c"
+call = "watcall32"
+generator = "generators/crc16.py"
+args = ["ptr", "len"]
+in  = ["data", "len"]
+out = ["ax"]
+
+[fn.pick_template]                   # entry/exit cells use their own template sheets
+addr = "0x149ac"
+call = "watcall32"
+generator = "generators/pick_template.py"
+args = ["t", "gx", "gy", "w", "h"]
+in  = ["type", "entry_x", "entry_y", "exit_x", "exit_y", "t", "gx", "gy", "w", "h"]
+out = ["ax"]
+
+# ---- routines that work on the room grid ----
+
+[fn.count_inner_walls]               # closed sides between two real rooms
+addr = "0x13eb4"
+call = "watcall32"
+generator = "generators/grid.py"
+in  = ["types", "doors"]
+out = ["ax"]
+
+[fn.make_maze]                       # recursive depth-first maze from one cell
+addr = "0x1414c"
+call = "watcall32"
+generator = "generators/maze.py"
+args = ["gx", "gy"]
+in  = ["seed", "gx", "gy", "types", "regions"]
+out = ["seed", "rooms"]

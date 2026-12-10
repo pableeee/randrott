@@ -81,14 +81,18 @@ The code keeps the original's global state on purpose: it is a literal port.
 
 ## Verifying against the original
 
-Two layers.
+Three layers.
 
-**Unit tests** need no game data and run in CI:
+**Unit tests and recorded fixtures** need no game data and run in CI:
 
-    go test ./...
+    make test                 # go test -tags oracle ./...
 
-They include the random number generator checked against 2,000 results
-recorded from the original's own `rand()` ([`oracle/rand.jsonl`](oracle/rand.jsonl)).
+They replay 4,000 executions of seven routines of the original, recorded with
+[binoracle](https://github.com/pableeee/binoracle) from the original machine
+code ([`oracle/fixtures/`](oracle/fixtures/)): the random number generator,
+the maze, the checksum and others. With the game at hand, `make oracle` diffs
+those routines live against the original over 5,000 fresh cases each.
+**[How binoracle was used](docs/binoracle.md)** has the details.
 
 **The whole program** is compared with the original run in DOSBox. This needs
 your copy of the game and `dosbox` installed, and stays on your machine:
@@ -137,6 +141,13 @@ Each case compares the level file byte for byte and the printed text.
 5. **Porting to Go.** With readable source and a byte-exact test, moving from C
    to Go was mechanical. The Go version is the one to use and to modify; the C
    version stays as a second reference.
+6. **Back to binoracle.** Six more routines of the original were put under
+   binoracle and the Go code diffed against them live. The first run of that
+   diff exposed a wrong assumption about the original's room record that
+   whole-program output could never have shown.
+
+The binoracle side of this, with the configuration, real output and what it
+caught, is written up in **[docs/binoracle.md](docs/binoracle.md)**.
 
 The git history follows the same order.
 
@@ -181,7 +192,9 @@ different garbage there. The levels themselves are not affected.
     *.go            the Go port
     c/              the C translation it was ported from
     tests/          comparison against the original (needs the game and DOSBox)
-    oracle/         binoracle configuration and the recorded rand() results
+    oracle/         binoracle configuration, input generators and recorded fixtures
+    oracle_shim.go  the port's side of `binoracle diff` (built with -tags oracle)
+    docs/           how binoracle was used
     tools/an.py     disassembler used while reading the original
     .github/        CI: format, vet, tests, and binaries for every commit on main
 

@@ -7,10 +7,10 @@ import (
 	"testing"
 )
 
-// The RNG against the original machine code: oracle/rand.jsonl was recorded by
+// The RNG against the original machine code: oracle/fixtures/rand.jsonl was recorded by
 // binoracle, which ran RANDROTT.EXE's own rand() in an emulator for 2000 seeds.
 func TestRandMatchesOriginal(t *testing.T) {
-	f, err := os.Open("oracle/rand.jsonl")
+	f, err := os.Open("oracle/fixtures/rand.jsonl")
 	if err != nil {
 		t.Fatal(err)
 	}
