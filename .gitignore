@@ -1,0 +1,14 @@
+# build outputs
+/randrott
+/c/randrott
+/dist/
+*.o
+
+# Game data never goes into this repository: the original program, its
+# template library, and anything generated from them (levels, references).
+*.EXE
+*.exe
+*.RTR
+*.RTL
+*.RTC
+/ref/

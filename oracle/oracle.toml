@@ -1,0 +1,15 @@
+# binoracle config for RANDROTT (Apogee, 1995). Image = the LE program cut out of the DOS/4G-bound EXE.
+[target]
+image  = "RANDROTT_LE.EXE"
+loader = "le"
+arch   = "x86-32"
+
+[words]
+seed = "lin:0x22904:u32"
+
+[fn.rand]
+addr = "0x16ae5"
+call = "watcall32"
+generator = "gen_rand.py"
+in  = ["seed"]
+out = ["ax", "seed"]
